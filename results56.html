@@ -109,6 +109,31 @@
         .reg-table td.reg-subjects-cell { text-align: right; padding-right: 8px; font-size: 12px; }
         .reg-table td.reg-name-cell { text-align: right; padding-right: 8px; }
 
+
+        /* ===== تقرير درجات المواد (كل مادة بجدول مستقل) ===== */
+        @page subjLandscape { size: A4 landscape; margin: 0.8cm; }
+        #subjectReportContainer { display: none; background-color: #f4f6f6; padding: 15px; direction: rtl; }
+        .subj-page { page: subjLandscape; background: #fff; border: 3px solid #000; max-width: 1100px; margin: 0 auto 20px auto; padding: 14px 18px; box-sizing: border-box; color: #000; }
+        .subj-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+        .subj-header-right { font-size: 13px; line-height: 1.5; font-weight: 700; flex: 1; }
+        .subj-header-center { text-align: center; flex: 1.4; }
+        .subj-header-center .subj-title { display: inline-block; border: 2px solid #000; background-color: #0b3b6c; color: #fff; padding: 5px 24px; border-radius: 4px; font-size: 17px; font-weight: 800; }
+        .subj-header-center .subj-sub { font-size: 12.5px; font-weight: 700; margin-top: 4px; }
+        .subj-header-left { flex: 1; font-size: 13px; line-height: 1.6; font-weight: 700; text-align: left; }
+        .subj-table-wrap { overflow-x: auto; }
+        .subj-table { width: 100%; min-width: 980px; border-collapse: collapse; border: 3px solid #000; table-layout: fixed; }
+        .subj-table th { background-color: #63e3e4; border: 2px solid #000; font-size: 12px; font-weight: 800; padding: 4px 2px; text-align: center; color: #000; }
+        .subj-table td { border: 2px solid #000; font-size: 13px; font-weight: 700; padding: 3px 2px; text-align: center; height: 24px; color: #000; }
+        .subj-table td.subj-name { text-align: right; padding-right: 8px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .subj-table tr { page-break-inside: avoid; }
+        .subj-table thead { display: table-header-group; }
+        .subj-fail { color: #990000 !important; font-weight: 800; }
+        .subj-calc { background: #f1f5f9; }
+        .subj-final { background: #eff6ff; }
+        .subj-stats { width: 100%; border-collapse: collapse; margin-top: 10px; border: 3px solid #000; table-layout: fixed; page-break-inside: avoid; }
+        .subj-stats th { background: #ede412; border: 2px solid #000; font-size: 13px; font-weight: 800; padding: 5px 2px; text-align: center; color: #000; }
+        .subj-stats td { border: 2px solid #000; font-size: 16px; font-weight: 800; padding: 6px 2px; text-align: center; color: #000; background: #f8fafc; }
+        .subj-footer { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 700; padding-top: 6px; border-top: 2px dashed #000; margin-top: 10px; page-break-inside: avoid; }
         .reg-footer { display: flex; justify-content: flex-end; margin-top: 30px; font-size: 14px; font-weight: 800; }
 
         #simpleCardsContainer { display: none; background-color: #f4f6f6; padding: 15px; direction: rtl; }
@@ -206,6 +231,14 @@
             body.reg-view-active @page { size: A4 portrait; margin: 1cm !important; }
             body.reg-view-active .reg-page { width: 100% !important; min-height: 0 !important; border: 3px solid #000 !important; margin: 0 !important; }
 
+            body.subj-view-active #mainSystemContainer { display: none !important; }
+            body.subj-view-active #subjectReportContainer { display: block !important; padding: 0 !important; margin: 0 !important; background: #fff !important; }
+            body.subj-view-active .subj-page { max-width: none !important; width: 100% !important; margin: 0 !important; border: 3px solid #000 !important; page-break-after: always; box-sizing: border-box !important; }
+            body.subj-view-active .subj-page:last-of-type { page-break-after: auto; }
+            body.subj-view-active .subj-table { min-width: 0 !important; }
+            body.subj-view-active .subj-table td { height: 20px !important; font-size: 12px !important; padding: 1px 2px !important; }
+            body.subj-view-active .subj-table-wrap { overflow: visible !important; }
+
             body.simple-cards-view-active #mainSystemContainer { display: none !important; }
             body.simple-cards-view-active #simpleCardsContainer { display: block !important; padding: 0 !important; margin: 0 !important; }
             body.simple-cards-view-active @page { size: A4 portrait; margin: 1cm !important; }
@@ -290,6 +323,7 @@
                 <button class="btn btn-cards-advanced" style="background:#5b21b6;" onclick="generateFinalYearCompletionRegister()">📋 سجل المكملين والراسبين (الدرجة النهائية)</button>
                 <button class="btn btn-cards-advanced" style="background:#166534;" onclick="generateCurrentExamReportCards()">🗂️ تقرير درجات الامتحان الحالي (كروت)</button>
                 <button class="btn btn-cards-advanced" style="background:#8b0000;" onclick="generateCompletionFailureRegister()">📋 سجل المكملين والراسبين</button>
+                <button class="btn btn-cards-advanced" style="background:#0f766e;" onclick="generateSubjectReports()">📚 تقرير درجات المواد (كل مادة على حدة)</button>
                 <button class="btn btn-cards-advanced" style="background:#166534;" onclick="openDecisionTool()">🧮 أداة درجات القرار (٥-١٥)</button>
                 <button class="btn btn-print" onclick="window.print()">🖨️ طباعة السجل والاتمتة</button>
                 <button class="btn btn-clear-grades" onclick="clearSelectedGrades()">🧹 مسح الدرجات للمحددين</button>
@@ -345,6 +379,7 @@
 
     <div id="advancedCardsContainer"></div>
     <div id="completionRegisterContainer"></div>
+    <div id="subjectReportContainer"></div>
     <div id="simpleCardsContainer"></div>
 
     <div id="decisionToolContainer" style="position:absolute; visibility:hidden; top:-9999px; left:-9999px; width:1px; height:1px; overflow:hidden;">
@@ -1322,6 +1357,187 @@ value="د">د</option><option                   value="بدون شعبة">بدو
                 return toEnglishDigits(raw);
             }
             return null;
+        }
+
+
+        /* ===================== تقرير درجات المواد (كل مادة على حدة) ===================== */
+        function computeSubjectRecord(cl, div, name, idx, row) {
+            const g = (t, r) => getGradeFromStorage(cl, div, t, r, name, idx);
+            const num = v => (v === "غ") ? 0 : (parseFloat(v) || 0);
+            let rawT1 = g("الفصل الأول", "تشرين الأول"), rawT2 = g("الفصل الأول", "تشرين الثاني"), rawT3 = g("الفصل الأول", "كانون الأول");
+            let mid = g("نصف السنة", "الأول");
+            let rawM2 = g("الفصل الثاني", "آذار"), rawM3 = g("الفصل الثاني", "نيسان");
+            let finR1 = g("نهاية السنة", "الأول"), finR2 = g("نهاية السنة", "الثاني");
+
+            // القيمة المكتوبة حالياً في الجدول تُعتمد إن لم تكن محفوظة بعد
+            const curType = document.getElementById('examTypeSelect').value, curRole = document.getElementById('examRoleSelect').value;
+            const fld = row ? row.querySelectorAll('.grade-input-field')[idx] : null;
+            const curRaw = fld ? fld.value.trim() : "";
+            if(curRaw !== "") {
+                const cur = toEnglishDigits(curRaw);
+                if(curType === "الفصل الأول" && curRole === "تشرين الأول" && rawT1 === null) rawT1 = cur;
+                if(curType === "الفصل الأول" && curRole === "تشرين الثاني" && rawT2 === null) rawT2 = cur;
+                if(curType === "الفصل الأول" && curRole === "كانون الأول" && rawT3 === null) rawT3 = cur;
+                if(curType === "نصف السنة" && mid === null) mid = cur;
+                if(curType === "الفصل الثاني" && curRole === "آذار" && rawM2 === null) rawM2 = cur;
+                if(curType === "الفصل الثاني" && curRole === "نيسان" && rawM3 === null) rawM3 = cur;
+                if(curType === "نهاية السنة" && curRole === "الأول" && finR1 === null) finR1 = cur;
+                if(curType === "نهاية السنة" && curRole === "الثاني" && finR2 === null) finR2 = cur;
+            }
+            const t1 = num(rawT1), t2 = num(rawT2), t3 = num(rawT3), m2 = num(rawM2), m3 = num(rawM3);
+            const midNum = num(mid), f1 = num(finR1), f2 = num(finR2);
+            const p1Empty = (rawT1 === null && rawT2 === null && rawT3 === null);
+            const p2Empty = (rawM2 === null && rawM3 === null);
+            const avg1 = customRoundValue((t1 + t2 + t3) / 3);
+            const avg2 = customRoundValue((m2 + m3) / 2);
+            const effort = customRoundValue((avg1 + midNum + avg2) / 3);
+            const effortEmpty = (p1Empty && mid === null && p2Empty);
+
+            const abs1 = (finR1 === "غ" || mid === "غ"), abs2 = (finR2 === "غ" || mid === "غ");
+            const fin = (finR2 !== null) ? finR2 : finR1;           // المعتمد: الدور الثاني إن وُجد وإلا الأول
+            const absent = (fin === "غ" || mid === "غ");
+            const hasFinal = (fin !== null);
+            const finNum = num(fin);
+            const finalG = absent ? 0 : customRoundValue((effort + finNum) / 2);
+            const finalG1 = abs1 ? 0 : customRoundValue((effort + f1) / 2);
+            const finalG2 = abs2 ? 0 : customRoundValue((effort + f2) / 2);
+
+            let status = "-";
+            if(absent) status = "غائب";
+            else if(hasFinal) status = (finalG >= 50) ? "ناجح" : "راسب";
+            return { rawT1, rawT2, rawT3, t1, t2, t3, p1Empty, avg1, mid, midNum, rawM2, rawM3, m2, m3, p2Empty, avg2, effort, effortEmpty,
+                     finR1, finR2, f1, f2, abs1, abs2, finalG1, finalG2, hasFinal1: finR1 !== null, hasFinal2: finR2 !== null,
+                     absent, hasFinal, finalG, status };
+        }
+
+        function generateSubjectReports() {
+            const rows = getTargetStudentRows();
+            const allRowsCount = document.querySelectorAll('.student-row').length;
+            const isSelectionMode = rows.length < allRowsCount;
+            const schoolName = document.getElementById('schoolName').value.trim();
+            const schoolYear = document.getElementById('schoolYear').value.trim();
+            const cl = document.getElementById('classSelect').value;
+            const div = document.getElementById('divisionSelect').value;
+            const managerName = document.getElementById('managerName').value.trim();
+            const managerTitle = document.getElementById('managerTitle').value.trim();
+
+            const students = [];
+            rows.forEach(row => {
+                const nameIn = row.querySelector('.student-name-input');
+                if(!nameIn || nameIn.value.trim() === "") return;
+                students.push({ row: row, name: nameIn.value.trim() });
+            });
+            if(students.length === 0) return alert("⚠️ لا توجد بيانات تلاميذ لعرضها.");
+
+            // خلية درجة مدخلة: غ / - / رقم (أحمر إذا أقل من ٥٠)
+            const cellRaw = (raw, n) => raw === "غ" ? '<td>غ</td>' : (raw === null ? '<td>-</td>' : `<td class="${n < 50 ? 'subj-fail' : ''}">${toArabicDigits(n)}</td>`);
+            // خلية محسوبة
+            const cellCalc = (empty, n, cls) => empty ? `<td class="${cls}">-</td>` : `<td class="${cls} ${n < 50 ? 'subj-fail' : ''}">${toArabicDigits(n)}</td>`;
+
+            let html = `
+                <div style="text-align:center; margin-bottom:20px;" class="no-print-btn">
+                    <button class="btn btn-print" style="padding:10px 30px; font-size:15px; background:#0d2c54; color:#fff;" onclick="window.print()">🖨️ طباعة تقرير المواد</button>
+                    <button class="btn" style="background:#6c757d; color:#fff; padding:10px 30px; font-size:15px; margin-right:15px;" onclick="closeSubjectReportView()">🔙 عودة للواجهة</button>
+                    ${isSelectionMode ? `<div style="margin-top:10px; font-weight:700; color:#166534;">✅ التقرير للتلاميذ المحددين فقط (${toArabicDigits(students.length)})</div>` : ''}
+                </div>`;
+
+            let pagesCount = 0;
+            currentSubjects.forEach((sub, idx) => {
+                if(!isSubjectActive(idx, cl, div)) return;
+                pagesCount++;
+                let bodyRows = '';
+                let total = students.length, participants = 0, passed = 0, failed = 0, absentCnt = 0;
+
+                students.forEach((st, i) => {
+                    const r = computeSubjectRecord(cl, div, st.name, idx, st.row);
+                    if(r.absent) absentCnt++;
+                    else if(r.hasFinal) { participants++; if(r.finalG >= 50) passed++; else failed++; }
+
+                    const resCls = (r.status === "راسب" || r.status === "غائب") ? 'subj-fail' : '';
+                    bodyRows += `<tr>
+                        <td>${toArabicDigits(i + 1)}</td>
+                        <td class="subj-name">${st.name}</td>
+                        ${cellRaw(r.rawT1, r.t1)}${cellRaw(r.rawT2, r.t2)}${cellRaw(r.rawT3, r.t3)}
+                        ${cellCalc(r.p1Empty, r.avg1, 'subj-calc')}
+                        ${cellRaw(r.mid, r.midNum)}
+                        ${cellRaw(r.rawM2, r.m2)}${cellRaw(r.rawM3, r.m3)}
+                        ${cellCalc(r.p2Empty, r.avg2, 'subj-calc')}
+                        ${cellCalc(r.effortEmpty, r.effort, 'subj-calc')}
+                        ${cellRaw(r.finR1, r.f1)}
+                        ${r.abs1 && r.hasFinal1 ? '<td class="subj-final">غ</td>' : (r.hasFinal1 ? cellCalc(false, r.finalG1, 'subj-final') : '<td class="subj-final">-</td>')}
+                        ${cellRaw(r.finR2, r.f2)}
+                        ${r.abs2 && r.hasFinal2 ? '<td class="subj-final">غ</td>' : (r.hasFinal2 ? cellCalc(false, r.finalG2, 'subj-final') : '<td class="subj-final">-</td>')}
+                        <td class="${resCls}">${r.status}</td>
+                    </tr>`;
+                });
+
+                const pct = participants > 0 ? (passed / participants * 100) : 0;
+                const pctStr = forceArabicDigitsText(pct.toFixed(2)) + ' ٪';
+
+                html += `
+                <div class="subj-page">
+                    <div class="subj-header">
+                        <div class="subj-header-right">جمهورية العراق<br>وزارة التربية<br>المديرية العامة للتربية في محافظة بابل<br>مدرسة ${schoolName}</div>
+                        <div class="subj-header-center">
+                            <div class="subj-title">تقرير درجات مادة ${sub}</div>
+                            <div class="subj-sub">الصف والشعبة: ${cl} - (${div})</div>
+                        </div>
+                        <div class="subj-header-left">العام الدراسي: ${schoolYear}</div>
+                    </div>
+                    <div class="subj-table-wrap">
+                    <table class="subj-table">
+                        <colgroup>
+                            <col style="width:32px"><col style="width:190px">
+                            <col><col><col><col><col><col><col><col><col><col><col><col><col>
+                            <col style="width:58px">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th rowspan="2">ت</th>
+                                <th rowspan="2">اسم التلميذ</th>
+                                <th colspan="3">الفصل الأول</th>
+                                <th rowspan="2">معدل ف١</th>
+                                <th rowspan="2">نصف السنة</th>
+                                <th colspan="2">الفصل الثاني</th>
+                                <th rowspan="2">معدل ف٢</th>
+                                <th rowspan="2">السعي السنوي</th>
+                                <th rowspan="2">نهاية السنة</th>
+                                <th rowspan="2">الدرجة النهائية</th>
+                                <th rowspan="2">الدور الثاني</th>
+                                <th rowspan="2">الدرجة الأخيرة</th>
+                                <th rowspan="2">النتيجة</th>
+                            </tr>
+                            <tr><th>ت١</th><th>ت٢</th><th>ك١</th><th>آذار</th><th>نيسان</th></tr>
+                        </thead>
+                        <tbody>${bodyRows}</tbody>
+                    </table>
+                    </div>
+                    <table class="subj-stats">
+                        <thead><tr><th>عدد التلاميذ</th><th>المشتركون</th><th>الناجحون</th><th>الراسبون</th><th>الغائبون</th><th>النسبة المئوية للنجاح</th></tr></thead>
+                        <tbody><tr>
+                            <td>${toArabicDigits(total)}</td><td>${toArabicDigits(participants)}</td><td>${toArabicDigits(passed)}</td>
+                            <td class="${failed > 0 ? 'subj-fail' : ''}">${toArabicDigits(failed)}</td><td>${toArabicDigits(absentCnt)}</td><td>${pctStr}</td>
+                        </tr></tbody>
+                    </table>
+                    <div class="subj-footer">
+                        <div>مدرس المادة</div>
+                        <div>مرشد الصف / ${managerTitle}</div>
+                        <div>مدير المدرسة / ${managerName}</div>
+                    </div>
+                </div>`;
+            });
+
+            if(pagesCount === 0) return alert("⚠️ لا توجد مواد دراسية مفعّلة لهذا الصف.");
+            document.body.classList.add('subj-view-active');
+            document.getElementById('mainSystemContainer').style.display = 'none';
+            const c = document.getElementById('subjectReportContainer'); c.innerHTML = html; c.style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+        function closeSubjectReportView() {
+            document.body.classList.remove('subj-view-active');
+            document.getElementById('subjectReportContainer').style.display = 'none';
+            document.getElementById('mainSystemContainer').style.display = 'block';
+            window.scrollTo(0, 0);
         }
 
         function generateAdvancedReportCards() {
