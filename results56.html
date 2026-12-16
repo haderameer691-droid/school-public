@@ -1903,6 +1903,48 @@ value="د">د</option><option                   value="بدون شعبة">بدو
             return { active, statusTxt, failList: cardFailList };
         }
 
+        // جدول إحصاء المكملين حسب عدد المواد (درس / درسان / ... ) لكل صف وشعبة
+        function buildFailCountTableHtml(rows) {
+            const classesList = ["الخامس الابتدائي", "السادس الابتدائي"];
+            const divisionsList = ["بدون شعبة", "أ", "ب", "ج", "د"];
+            const labels = [];
+            classesList.forEach(cl => divisionsList.forEach(div => {
+                try {
+                    const names = JSON.parse(localStorage.getItem(`db_${cl}_${div}_names`) || "[]");
+                    if(names.some(n => n && (n.name || "").trim() !== "")) labels.push((div === "بدون شعبة") ? cl : `${cl} / ${div}`);
+                } catch(e) {}
+            }));
+            const counts = {};
+            labels.forEach(l => { counts[l] = [0, 0, 0, 0, 0, 0]; }); // 1..5 ثم ٦ فأكثر
+            rows.forEach(r => {
+                if(!counts[r.classDivision]) { counts[r.classDivision] = [0, 0, 0, 0, 0, 0]; labels.push(r.classDivision); }
+                const k = r.count;
+                if(k >= 1) counts[r.classDivision][Math.min(k, 6) - 1]++;
+            });
+            const showSix = labels.some(l => counts[l][5] > 0);
+            const nCols = showSix ? 6 : 5;
+            const heads = ["بدرس واحد", "بدرسين", "بثلاثة دروس", "بأربعة دروس", "بخمسة دروس", "بستة دروس فأكثر"].slice(0, nCols);
+            const totals = new Array(nCols).fill(0);
+            let body = '';
+            if(labels.length === 0) {
+                body = `<tr><td colspan="${nCols + 2}">لا توجد بيانات</td></tr>`;
+            } else {
+                labels.forEach(l => {
+                    const c = counts[l].slice(0, nCols);
+                    let sum = 0;
+                    c.forEach((v, i) => { totals[i] += v; sum += v; });
+                    body += `<tr><td>${l}</td>${c.map(v => `<td>${toArabicDigits(v)}</td>`).join('')}<td>${toArabicDigits(sum)}</td></tr>`;
+                });
+                body += `<tr style="background:#e2e8f0;"><td>الإجمالي الكلي</td>${totals.map(v => `<td>${toArabicDigits(v)}</td>`).join('')}<td>${toArabicDigits(totals.reduce((a, b) => a + b, 0))}</td></tr>`;
+            }
+            return `
+                    <h3 style="margin: 20px 0 8px 0; font-size:15px; font-weight:800; border-bottom:2px solid #000; padding-bottom:5px; page-break-after: avoid;">📊 إحصاء المكملين حسب عدد مواد الإكمال لكل صف وشعبة</h3>
+                    <table class="reg-table" style="page-break-inside: avoid;">
+                        <thead><tr><th>الصف والشعبة</th>${heads.map(h => `<th>${h}</th>`).join('')}<th>المجموع</th></tr></thead>
+                        <tbody>${body}</tbody>
+                    </table>`;
+        }
+
         function generateCompletionFailureRegister() {
             const schoolName = document.getElementById('schoolName').value.trim();
             const schoolYear = document.getElementById('schoolYear').value.trim();
@@ -1983,6 +2025,7 @@ value="د">د</option><option                   value="بدون شعبة">بدو
                             ${rowsHtml}
                         </tbody>
                     </table>
+                    ${buildFailCountTableHtml(rows)}
                     <div class="reg-footer">
                         <div>مدير المدرسة / ${managerName}</div>
                     </div>
@@ -2190,6 +2233,7 @@ value="د">د</option><option                   value="بدون شعبة">بدو
                             ${rowsHtml}
                         </tbody>
                     </table>
+                    ${buildFailCountTableHtml(rows)}
 
                     <h3 style="margin: 20px 0 8px 0; font-size:15px; font-weight:800; border-bottom:2px solid #000; padding-bottom:5px;">📊 إحصائية عدد المكملين والراسبين حسب الصف والشعبة</h3>
                     <table class="reg-table">
