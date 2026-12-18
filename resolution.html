@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+l<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -246,6 +246,22 @@
                 <tr id="regStatsSubjectHeader"><th>الصف والشعبة</th></tr>
             </thead>
             <tbody id="regStatsSubjectBody"></tbody>
+        </table>
+
+        <div style="font-weight:800; color:#0d2c54; border-bottom:2px solid #000; padding-bottom:6px; margin:22px 0 8px 0; font-size:14px;">📊 إحصائية عدد التلاميذ حسب عدد المواد المتبقية (راسب/إكمال) — الدور الأول</div>
+        <table class="reg-table">
+            <thead>
+                <tr><th>الصف والشعبة</th><th>بدرس واحد</th><th>بدرسين</th><th>بثلاثة دروس</th><th>بأربعة دروس</th><th>بخمسة دروس</th><th>ستة دروس فأكثر</th><th>المجموع</th></tr>
+            </thead>
+            <tbody id="regStatsCountRound1Body"></tbody>
+        </table>
+
+        <div style="font-weight:800; color:#0d2c54; border-bottom:2px solid #000; padding-bottom:6px; margin:22px 0 8px 0; font-size:14px;">📊 إحصائية عدد التلاميذ حسب عدد المواد المتبقية (راسب) — الدور الثاني</div>
+        <table class="reg-table">
+            <thead>
+                <tr><th>الصف والشعبة</th><th>بدرس واحد</th><th>بدرسين</th><th>بثلاثة دروس</th><th>بأربعة دروس</th><th>بخمسة دروس</th><th>ستة دروس فأكثر</th><th>المجموع</th></tr>
+            </thead>
+            <tbody id="regStatsCountRound2Body"></tbody>
         </table>
 
         <div class="print-footer">
@@ -960,6 +976,36 @@
             subjBodyHtml = `<tr><td colspan="${currentSubjects.length + 1}">لا توجد بيانات</td></tr>`;
         }
         document.getElementById('regStatsSubjectBody').innerHTML = subjBodyHtml;
+
+        // إحصائية عدد التلاميذ حسب عدد المواد المتبقية (١ إلى ٥ وأكثر) لكل دور على حدة
+        const buildCountTable = (roundName, bodyId) => {
+            let map = {};
+            rows.filter(r => r.round === roundName).forEach(r => {
+                const key = `${r.cl}|${r.div}`;
+                if(!map[key]) map[key] = { cl: r.cl, div: r.div, c: [0,0,0,0,0,0] };
+                const n = r.subjects.length;
+                map[key].c[n >= 6 ? 5 : n - 1]++;
+            });
+            let bodyHtml = '';
+            let tot = [0,0,0,0,0,0];
+            Object.values(map).forEach(st => {
+                const sum = st.c.reduce((a,b) => a + b, 0);
+                st.c.forEach((v, i) => tot[i] += v);
+                bodyHtml += `<tr><td class="classdiv-cell">${classDivTxt(st.cl, st.div)}</td>` +
+                    st.c.map(v => `<td>${toArabicDigits(v)}</td>`).join('') +
+                    `<td style="font-weight:800;">${toArabicDigits(sum)}</td></tr>`;
+            });
+            if(Object.keys(map).length > 0) {
+                bodyHtml += `<tr style="background:#f1f5f9;"><td class="classdiv-cell">الإجمالي الكلي</td>` +
+                    tot.map(v => `<td>${toArabicDigits(v)}</td>`).join('') +
+                    `<td style="font-weight:800;">${toArabicDigits(tot.reduce((a,b) => a + b, 0))}</td></tr>`;
+            } else {
+                bodyHtml = `<tr><td colspan="8">لا توجد بيانات</td></tr>`;
+            }
+            document.getElementById(bodyId).innerHTML = bodyHtml;
+        };
+        buildCountTable("الأول", 'regStatsCountRound1Body');
+        buildCountTable("الثاني", 'regStatsCountRound2Body');
     }
 
     /* ============================= التهيئة الأولى عند فتح الصفحة ============================= */
