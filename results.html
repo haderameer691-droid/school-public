@@ -1862,6 +1862,7 @@
 
             let reportRows = [];
             let classDivStats = {};
+            let countDist = {}; // توزيع عدد مواد الإكمال لكل صف وشعبة: الفهرس = عدد المواد
             let subjectsUnion = [];
             let grandReappear = 0;
             let grandFail = 0;
@@ -1901,6 +1902,9 @@
                                 count: result.failedSubjects.length
                             });
 
+                            if (!countDist[classDivLabel]) countDist[classDivLabel] = new Array(30).fill(0);
+                            countDist[classDivLabel][Math.min(result.failedSubjects.length, 29)]++;
+
                             if (!classDivStats[classDivLabel]) classDivStats[classDivLabel] = { reappear: 0, fail: 0, subjectFail: {}, subjectsList: subjects };
 
                             if (result.status === "مكمل") {
@@ -1934,6 +1938,42 @@
                             <td></td>
                         </tr>`;
                 });
+            }
+
+            // ===== جدول توزيع التلاميذ حسب عدد مواد الإكمال =====
+            const distLabels = Object.keys(countDist);
+            const numWords = ["", "بدرس واحد", "بدرسين", "بثلاثة دروس", "بأربعة دروس", "بخمسة دروس", "بستة دروس"];
+            let distHasSevenPlus = distLabels.some(l => countDist[l].slice(7).some(v => v > 0));
+            let distHeaderHTML = `<th style="width:20%;">الصف والشعبة</th>`;
+            for (let n = 1; n <= 6; n++) distHeaderHTML += `<th>${numWords[n]}</th>`;
+            if (distHasSevenPlus) distHeaderHTML += `<th>بسبعة دروس فأكثر</th>`;
+            distHeaderHTML += `<th>المجموع</th>`;
+
+            let distRowsHTML = "";
+            if (distLabels.length === 0) {
+                distRowsHTML = `<tr><td colspan="${distHasSevenPlus ? 9 : 8}" class="rr-empty-note">لا توجد بيانات</td></tr>`;
+            } else {
+                let colTotals = new Array(8).fill(0); // 1..6 ثم 7+
+                distLabels.forEach(label => {
+                    const d = countDist[label];
+                    let rowTotal = 0;
+                    distRowsHTML += `<tr><td class="rr-name-col">${label}</td>`;
+                    for (let n = 1; n <= 6; n++) {
+                        colTotals[n - 1] += d[n]; rowTotal += d[n];
+                        distRowsHTML += `<td>${d[n] > 0 ? toArabicDigits(d[n]) : '-'}</td>`;
+                    }
+                    if (distHasSevenPlus) {
+                        const sp = d.slice(7).reduce((a, b) => a + b, 0);
+                        colTotals[6] += sp; rowTotal += sp;
+                        distRowsHTML += `<td>${sp > 0 ? toArabicDigits(sp) : '-'}</td>`;
+                    }
+                    distRowsHTML += `<td style="font-weight:bold;">${toArabicDigits(rowTotal)}</td></tr>`;
+                });
+                let grand = 0;
+                distRowsHTML += `<tr style="background-color:#dbe9ff; font-weight:bold;"><td>المجموع الكلي</td>`;
+                for (let n = 0; n < 6; n++) { grand += colTotals[n]; distRowsHTML += `<td>${toArabicDigits(colTotals[n])}</td>`; }
+                if (distHasSevenPlus) { grand += colTotals[6]; distRowsHTML += `<td>${toArabicDigits(colTotals[6])}</td>`; }
+                distRowsHTML += `<td>${toArabicDigits(grand)}</td></tr>`;
             }
 
             // ===== جدول إحصاء المكملين والراسبين حسب الشعبة =====
@@ -2027,6 +2067,18 @@
                         </thead>
                         <tbody>
                             ${bodyRowsHTML}
+                        </tbody>
+                    </table>
+
+                    <h3 style="margin-top:25px; margin-bottom:8px; font-size:15px; text-align:center; background-color:#eef3f9; padding:6px; border:1px solid #000;">إحصاء التلاميذ حسب عدد مواد الإكمال لكل صف وشعبة</h3>
+                    <table class="reappear-report-table" style="font-size:12px;">
+                        <thead>
+                            <tr>
+                                ${distHeaderHTML}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${distRowsHTML}
                         </tbody>
                     </table>
 
